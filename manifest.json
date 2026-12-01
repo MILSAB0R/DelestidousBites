@@ -1,8 +1,6 @@
 {
-  "name": "La table de la famille - Planificateur de repas",
+  "name": "La table de la famille",
   "short_name": "La table",
-  "description": "Menus, recettes et courses de la famille",
-  "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,13 +11,13 @@
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

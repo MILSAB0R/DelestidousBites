@@ -1,4 +1,4 @@
-window.createRecipeLibrary = function(){
+window.createRecipeLibrary=function(){
 const AIS={FL:"🥕 Fruits, légumes & herbes",BP:"🐟 Boucherie & poissonnerie",CR:"🧀 Crèmerie, œufs & frais",EP:"🥫 Épicerie",AS:"🌶️ Épices & assaisonnements",BO:"🥖 Boulangerie",SU:"❄️ Surgelés"};
 const TY={poisson:["🐟","Poisson / mer"],vege:["🥦","Végétarien"],volaille:["🍗","Volaille"],viande:["🥩","Viande"]};
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];

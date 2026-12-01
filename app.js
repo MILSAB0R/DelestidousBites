@@ -127,7 +127,7 @@ function replacement(slots,i,m){const s0=slots[i],oldS=s0.s;const used=new Set()
   const opts=[];if(oldS)opts.push(oldS);SO.forEach(o=>{if(o.id!==oldS&&!used.has(o.id)&&!(s0.refS||[]).includes(o.id)&&(oldS||x.ns))opts.push(o.id)});if(!x.ns)opts.push(null);
   for(let r=0;r<opts.length;r++){const so=opts[r]?RB[opts[r]]:null;if(simOK(slots,i,m,x,so)){cands.push({x,so,p:outSeasonMeal(x,so,m).length*3+r*0.6+Math.random()});break}}}
  cands.sort((a,b)=>a.p-b.p);return cands[0]||null}
-  // Export HTML autonome reconstitue a partir des ressources locales.
+const SRC=null;
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="mealPlannerV3",uid=()=>"p"+Math.random().toString(36).slice(2,8);
 const DEF=()=>({ver:3,people:[{id:"marianne",name:"Marianne",kind:"femme",age:"",wl:true,dis:[]},{id:"nicolas",name:"Nicolas",kind:"homme",age:"",wl:true,dis:[]},{id:"lily",name:"Lily",kind:"enfant",age:7,wl:false,dis:[]},{id:"charlie",name:"Charlie",kind:"enfant",age:3,wl:false,dis:[]}],weeks:{},off:0,savedAt:0});
@@ -269,12 +269,12 @@ function renderPeople(){$("#people").innerHTML=S.people.map((p,k)=>`<div class="
  ${p.kind==="enfant"?`<label>Âge <input type="number" min="1" max="17" value="${p.age||""}" data-k="${k}" data-f="age" style="width:64px"></label>`:""}
  <label><input type="checkbox" data-k="${k}" data-f="wl" ${p.wl?"checked":""}> Présent·e aux déjeuners en semaine</label></div>
  <div style="margin-top:8px">N'aime pas : ${p.dis.map((d,j)=>`<span class="chip">${esc(d)} <b data-k="${k}" data-j="${j}" role="button" aria-label="Retirer">×</b></span>`).join("")||"<i style='color:var(--mut)'>rien, tout est bon ! 😋</i>"}</div>
- <div class="row" style="margin-top:6px"><input list="foods" placeholder="Aliment, épice, assaisonnement…" id="d${k}" aria-label="Aliment non aimé"><button type="button" class="btn" data-add="${k}">Ajouter</button></div></div>
- <div><button type="button" class="ib no" data-del="${k}" title="Retirer la personne" aria-label="Retirer la personne">🗑</button></div></div>`).join("")}
+ <div class="row" style="margin-top:6px"><input list="foods" placeholder="Choisir un aliment dans la liste…" id="d${k}" aria-label="Aliment non aimé"><button type="button" class="btn" data-add="${k}">Ajouter</button></div></div>
+ <div><button type="button" class="ib no" style="opacity:.65" data-del="${k}" title="Retirer la personne" aria-label="Retirer la personne">🗑</button></div></div>`).join("")}
 $("#people").addEventListener("change",e=>{const t=e.target,k=t.dataset.k;if(k==null||!t.dataset.f)return;let v=t.type==="checkbox"?t.checked:t.value;if(t.dataset.f==="age")v=Math.max(1,Math.min(17,parseInt(v)||1));if(t.dataset.f==="name"&&!String(v).trim())v="Sans nom";S.people[k][t.dataset.f]=v;save();renderPeople();recheckAll()});
-$("#people").addEventListener("click",e=>{const t=e.target;if(t.dataset.add!=null){const v=$("#d"+t.dataset.add).value.trim();if(v){S.people[t.dataset.add].dis.push(v);save();renderPeople();recheckAll()}}
+$("#people").addEventListener("click",e=>{const t=e.target;if(t.dataset.add!=null){const input=$("#d"+t.dataset.add);const v=input.value.trim();const food=Object.keys(D).find(n=>norm(n)===norm(v));if(!food){input.setCustomValidity("Choisis un aliment présent dans la liste de suggestions.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});return;}if(S.people[t.dataset.add].dis.some(n=>norm(n)===norm(food))){toast("Cet aliment figure déjà dans les exclusions.");return;}S.people[t.dataset.add].dis.push(food);save();renderPeople();recheckAll()}
  if(t.tagName==="B"&&t.dataset.j!=null){S.people[t.dataset.k].dis.splice(+t.dataset.j,1);save();renderPeople();recheckAll()}
- if(t.dataset.del!=null){if(S.people.length<=1)return toast("Au moins une personne est nécessaire.");S.people.splice(+t.dataset.del,1);save();renderPeople();recheckAll()}});
+ if(t.dataset.del!=null){if(S.people.length<=1)return toast("Au moins une personne est nécessaire.");if(!window.confirm("Supprimer définitivement « "+S.people[+t.dataset.del].name+" » de la famille ? Cette action est difficile à annuler."))return;S.people.splice(+t.dataset.del,1);save();renderPeople();recheckAll()}});
 $("#people").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id&&/^d\d+$/.test(e.target.id)){e.preventDefault();e.target.nextElementSibling.click()}});
 function recheckAll(){const W=week();let n=0;W.slots.forEach((s,i)=>{const{x,so}=mealOf(s);if(x&&!conflicts(x,so,s,i).ok){n++;refuse(i,true)}});render();if(n)toast(n+" repas remplacé(s) pour respecter les goûts de chacun.")}
 $("#addP").addEventListener("click",()=>{S.people.push({id:uid(),name:"Nouvelle personne",kind:"femme",age:"",wl:false,dis:[]});save();renderPeople();render()});
@@ -330,24 +330,20 @@ $("#prev").addEventListener("click",()=>{S.off--;render(undefined,true)});$("#ne
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));["week","fam","shop"].forEach(v=>$("#v-"+v).hidden=v!==b.dataset.v)}));
 // ---- Enregistrement ----
 function download(name,text,type){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return true}catch(e){toast("Téléchargement impossible dans cet affichage : ouvrez la page dans votre navigateur.");return false}}
-  async function pageWithState(){
-   save();
-   const [cssText, recipesText, appText] = await Promise.all(['style.css','recipes.js','app.js'].map(async f=>{
-    const r=await fetch('./'+f);if(!r.ok)throw Error('Ressource indisponible : '+f);return r.text();
-   }));
-   const doc=document.documentElement.cloneNode(true);
-   doc.querySelectorAll('link[rel="stylesheet"],script[src],link[rel="manifest"],link[rel="apple-touch-icon"]').forEach(e=>e.remove());
-   const sw=doc.querySelector('#pwa-register');if(sw)sw.remove();
-   const saved=doc.querySelector('#saved-state');saved.textContent=JSON.stringify(S).replace(/</g,'\\u003c');
-   const style=doc.ownerDocument.createElement('style');style.textContent=cssText;doc.head.appendChild(style);
-   for(const code of [recipesText,appText]){const s=doc.ownerDocument.createElement('script');s.textContent=code.replace(/<\/script/gi,'<\\/script');doc.body.appendChild(s)}
-   return '<!DOCTYPE html>\n'+doc.outerHTML;
-  }
-  function saveMenu(){openModal(`<h2>💾 Enregistrer</h2><p class="note">Les préférences sont déjà mémorisées automatiquement dans ce navigateur. Pour les retrouver partout (autre ordinateur, téléphone, partage), enregistrez la page : elle se rouvrira directement avec les goûts de chacun et vos menus.</p>
+async function pageWithState(){
+ save();const files=await Promise.all(['style.css','recipes.js','app.js'].map(async f=>{const r=await fetch('./'+f);if(!r.ok)throw Error(f);return r.text()}));
+ const doc=document.documentElement.cloneNode(true);
+ doc.querySelectorAll('link[rel="stylesheet"],link[rel="manifest"],link[rel="apple-touch-icon"],script[src],#pwa-register').forEach(e=>e.remove());
+ doc.querySelector('#saved-state').textContent=JSON.stringify(S).replace(/</g,'\u003c');
+ const style=document.createElement('style');style.textContent=files[0];doc.head.appendChild(style);
+ for(const code of files.slice(1)){const script=document.createElement('script');script.textContent=code.replace(/<\/script/gi,'<\/script');doc.body.appendChild(script)}
+ return '<!DOCTYPE html>\n'+doc.outerHTML;
+}
+function saveMenu(){openModal(`<h2>💾 Enregistrer</h2><p class="note">Les préférences sont déjà mémorisées automatiquement dans ce navigateur. Pour les retrouver partout (autre ordinateur, téléphone, partage), enregistrez la page : elle se rouvrira directement avec les goûts de chacun et vos menus.</p>
  <div class="row" style="margin:12px 0"><button type="button" class="btn p" id="sv1">💾 Enregistrer la page avec nos préférences (.html)</button></div>
  <div class="row"><button type="button" class="btn" id="sv2">⬇ Exporter les préférences (.json)</button><button type="button" class="btn" id="sv3">⬆ Importer des préférences</button></div>
  <div class="row" style="margin-top:16px"><div class="sp"></div><button type="button" class="btn" id="cl">Fermer</button></div>`);
- $("#sv1").addEventListener("click",async()=>{try{if(download("la-table-de-la-famille.html",await pageWithState(),"text/html"))toast("Page enregistrée ✔ Ouvrez ce fichier la prochaine fois.")}catch(e){toast("Export HTML indisponible. Utilisez l’export JSON.")}});
+ $("#sv1").addEventListener("click",()=>{pageWithState().then(html=>{if(download("la-table-de-la-famille.html",html,"text/html"))toast("Page enregistrée ✔")}).catch(()=>toast("Export indisponible hors connexion"))});
  $("#sv2").addEventListener("click",()=>{save();if(download("preferences-famille.json",JSON.stringify({ver:3,people:S.people,weeks:S.weeks,savedAt:S.savedAt},null,2),"application/json"))toast("Préférences exportées ✔")});
  $("#sv3").addEventListener("click",()=>$("#fileIn").click());$("#cl").addEventListener("click",close)}
 $("#saveBtn").addEventListener("click",saveMenu);$("#saveBtn2").addEventListener("click",saveMenu);
