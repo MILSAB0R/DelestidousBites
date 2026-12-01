@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>La table de la famille – Planificateur de repas</title>
+<link href="./style.css" rel="stylesheet"/><link href="./manifest.json" rel="manifest"/><meta content="#ff7a59" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><link href="./icons/icon-180.png" rel="apple-touch-icon"/></head><body>
+<div aria-hidden="true" class="deco" id="deco"></div>
+<header><div class="bunting" id="bunting"></div><div class="blob" style="width:220px;height:220px;right:-50px;top:-70px"></div><div class="blob" style="width:120px;height:120px;right:190px;top:40px;animation-delay:-3s"></div>
+<h1>👨‍👩‍👧‍👦 La table de la famille</h1><p id="sub"></p></header>
+<main>
+<div class="bar"><div class="tabs"><button class="tab on" data-v="week" type="button">📅 Semaine</button><button class="tab" data-v="fam" type="button">👪 Famille &amp; goûts</button><button class="tab" data-v="shop" type="button">🛒 Courses</button></div>
+<div class="sp"></div><div class="wk"><button aria-label="Semaine précédente" class="btn" id="prev" type="button">◀</button><span id="wkl"></span><button aria-label="Semaine suivante" class="btn" id="next" type="button">▶</button></div>
+<button class="btn a" id="regen" type="button">🔄 Régénérer</button><button class="btn p" id="pdfMenu" type="button">📄 Menu PDF</button><button class="btn" id="saveBtn" type="button">💾 Enregistrer</button></div>
+<section id="v-week"><div class="checks" id="checks"></div><p class="hint">↔️ Glissez-déposez un repas sur un autre créneau pour les échanger (ou utilisez le bouton ⇄ sur écran tactile).</p><div class="grid" id="grid"></div></section>
+<section hidden="" id="v-fam"><div class="panel"><h2 style="margin-top:0">Membres de la famille</h2><p style="color:var(--mut)">Ajoutez les aliments, épices ou assaisonnements non aimés. Un repas n'est proposé que s'il contient au plus <b>1 aliment non aimé par 1 seule personne</b>.</p><div id="people"></div><div class="row"><button class="btn p" id="addP" type="button">+ Ajouter une personne</button><div class="sp"></div><button class="btn" id="saveBtn2" type="button">💾 Enregistrer les préférences</button></div></div></section>
+<section hidden="" id="v-shop"><div class="panel"><div class="row"><h2 style="margin:0">Liste de courses</h2><div class="sp"></div><label><input id="onlyVal" type="checkbox"/> Repas validés uniquement</label><button class="btn p" id="pdfShop" type="button">📄 Export PDF</button></div><div id="shop"></div></div></section>
+</main>
+<div class="ov" id="ov"><div aria-modal="true" class="modal" id="modal" role="dialog"></div></div>
+<div aria-live="polite" class="toast" id="toast"></div><div class="dl" id="dl" role="status"></div>
+<datalist id="foods"></datalist>
+<input accept=".json,application/json" hidden="" id="fileIn" type="file"/>
+<script id="saved-state" type="application/json">{}</script>
+<script src="./recipes.js"></script><script src="./app.js"></script><script id="pwa-register">if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn)); }</script></body></html>
